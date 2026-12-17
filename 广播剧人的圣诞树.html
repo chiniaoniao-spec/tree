@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="回答 10 个问题，即刻装饰你的专属广播剧圣诞树。把 2026 年听过的剧、喜欢的声音，挂到圣诞树上。" />
+<meta property="og:title" content="广播剧人的圣诞树" />
+<title>广播剧人的圣诞树</title>
+<style>
+/* ============ 莫兰迪色板 ============ */
+:root{
+  --paper:#F7F4EF;
+  --paper-2:#FBF9F5;
+  --card:#FFFDFA;
+  --ink:#4A4642;
+  --muted:#8A8578;
+  --line:#E8E0D5;
+  --line-2:#DCD3C4;
+  --sage:#9CAF9A;
+  --sage-d:#879C85;
+  --blue:#A8B5C4;
+  --rose:#D8B4B0;
+  --violet:#B8AEC0;
+  --gold:#C9A86A;
+  --radius:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:"Songti SC","STSong","SimSun",serif}
+
+/* 桌面端：居中竖版卡片；手机端：铺满 */
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+#app{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--paper-2) 0%,#F5F1EA 100%);
+}
+@media (min-width:768px){
+  body{padding:24px 16px}
+  #app{
+    max-width:430px;margin:0 auto;
+    min-height:calc(100vh - 48px);
+    border-radius:28px;
+    box-shadow:0 20px 48px rgba(74,70,66,.14);
+    overflow:hidden;
+  }
+}
+
+/* ============ 屏幕切换 ============ */
+.screen{display:none;flex:1;flex-direction:column;min-height:0;overflow-y:auto;padding:26px 22px 22px}
+.screen.active{display:flex;animation:fadeUp .45s ease}
+@keyframes fadeUp{from{transform:translateY(10px)}to{transform:none}}
+
+/* ============ 通用元素 ============ */
+.eyebrow{
+  font-size:11px;letter-spacing:.18em;color:var(--muted);
+  text-transform:uppercase;text-align:center;
+}
+h1.title{
+  font-family:"Songti SC","STSong","SimSun",serif;
+  font-size:30px;font-weight:600;letter-spacing:.06em;
+  margin:10px 0 6px;text-align:center;
+}
+.subtitle{text-align:center;color:var(--muted);font-size:13px;margin:0}
+.spacer{flex:1}
+.btn{
+  border:none;cursor:pointer;font-family:inherit;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;padding:0 22px;border-radius:999px;
+  font-size:15px;letter-spacing:.04em;transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--sage);color:#FFFDFA;box-shadow:0 6px 16px rgba(124,146,122,.28)}
+.btn-primary:hover{background:var(--sage-d)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line-2)}
+.btn-ghost:hover{color:var(--ink);border-color:var(--muted)}
+.btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+.link{background:none;border:none;padding:4px 0;font-family:inherit;font-size:13px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+
+/* ============ 首页 ============ */
+#home .tree-wrap{padding:6px 0 0}
+#home .home-tree{margin:0 auto;display:block;width:82%;max-width:290px}
+#home .btn-primary{width:100%}
+.foot-note{text-align:center;font-size:11px;color:var(--muted);opacity:.75;margin-top:14px}
+
+/* ============ 引导页 ============ */
+#intro .guide-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.guide-line{font-family:"Songti SC","STSong","SimSun",serif;font-size:23px;line-height:1.85;letter-spacing:.04em;margin:0}
+.guide-desc{font-size:12.5px;color:var(--muted);margin:18px 0 0;max-width:280px}
+.guide-icons{display:flex;gap:18px;margin-top:26px}
+.guide-icons svg{width:30px;height:30px;opacity:.7}
+#intro .btn-primary{width:100%}
+
+/* ============ 答题区 ============ */
+.progress-top{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
+.progress-bar{flex:1;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--sage);border-radius:3px;transition:width .35s ease}
+.q-card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px 18px;
+  margin-top:16px;
+  box-shadow:0 8px 22px rgba(74,70,66,.05);
+}
+.q-no{font-family:"Songti SC",serif;font-size:12px;letter-spacing:.22em;color:var(--violet)}
+.q-title{font-size:17px;font-weight:600;line-height:1.7;margin:6px 0 0;letter-spacing:.02em}
+.q-body{margin-top:16px}
+.q-hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+
+/* 选项 */
+.opt{
+  display:flex;align-items:center;gap:10px;
+  width:100%;text-align:left;font-family:inherit;font-size:14.5px;color:var(--ink);
+  background:#FCFAF6;border:1px solid var(--line);border-radius:14px;
+  padding:13px 14px;margin-bottom:10px;cursor:pointer;
+  transition:all .18s ease;
+}
+.opt:hover{border-color:var(--line-2);background:#FFFDFA}
+.opt .dot{
+  width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line-2);
+  flex:0 0 auto;position:relative;transition:all .18s ease;
+}
+.opt .idx{font-size:11px;color:var(--muted);min-width:12px}
+.opt.sel{border-color:var(--sage);background:#F1F4EF}
+.opt.sel .dot{border-color:var(--sage);background:var(--sage);box-shadow:inset 0 0 0 3px #F1F4EF}
+
+/* 输入框 */
+.field{
+  width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);
+  background:#FCFAF6;border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;outline:none;transition:border-color .18s ease,background .18s ease;
+}
+.field:focus{border-color:var(--sage);background:#FFFDFA}
+.field::placeholder{color:#B7B0A4}
+
+/* 标签 chips */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:4px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#EFEAE1;border-radius:999px;padding:6px 10px 6px 12px;
+  font-size:13px;color:var(--ink);
+}
+.chip button{border:none;background:none;padding:0;font-size:15px;line-height:1;color:var(--muted);cursor:pointer}
+.chip button:hover{color:var(--ink)}
+.add-row{display:flex;gap:8px;margin-top:4px}
+.add-row .field{flex:1}
+.add-row .btn{padding:0 18px;min-height:46px;border-radius:12px;background:var(--ink);color:#FFFDFA;font-size:14px}
+.add-row .btn:hover{background:#35322F}
+
+/* 上传 */
+.upload-zone{
+  border:1.5px dashed var(--line-2);border-radius:14px;
+  padding:16px;text-align:center;cursor:pointer;
+  color:var(--muted);font-size:13px;transition:all .18s ease;background:#FCFAF6;
+}
+.upload-zone:hover{border-color:var(--sage);color:var(--sage-d);background:#F7F9F5}
+.upload-zone .plus{font-size:20px;line-height:1;display:block;margin-bottom:4px}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.thumb{position:relative;width:62px;height:62px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#fff}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .rm{
+  position:absolute;top:-2px;right:-2px;width:20px;height:20px;border-radius:50%;
+  background:var(--ink);color:#fff;border:none;font-size:12px;line-height:1;cursor:pointer;
+}
+
+/* 配色卡 */
+.palette-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pal-card{
+  border:1px solid var(--line);border-radius:14px;background:#FCFAF6;
+  padding:12px;cursor:pointer;text-align:left;font-family:inherit;transition:all .18s ease;
+}
+.pal-card:hover{border-color:var(--line-2)}
+.pal-card.sel{border-color:var(--sage);background:#F1F4EF;box-shadow:0 0 0 1px var(--sage) inset}
+.pal-dots{display:flex;gap:5px;margin-bottom:9px}
+.pal-dots i{width:15px;height:15px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.6)}
+.pal-name{font-size:13px;color:var(--ink)}
+
+/* 底部导航 */
+.quiz-nav{display:flex;gap:10px;margin-top:auto;padding-top:20px}
+.quiz-nav .btn{flex:1}
+.quiz-skip{align-self:flex-end;margin-top:10px}
+
+/* ============ 结果页 ============ */
+#result .result-head{text-align:center;padding-top:4px}
+#result h2{
+  font-family:"Songti SC","STSong","SimSun",serif;
+  font-size:25px;font-weight:600;letter-spacing:.05em;margin:6px 0 4px;
+}
+#result .tree-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 0}
+#result .result-tree{width:100%;max-width:360px;display:block;animation:sway 8s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}
+.result-actions{display:flex;gap:10px}
+.result-actions .btn{flex:1}
+.result-foot{
+  text-align:center;font-family:"Songti SC","STSong","SimSun",serif;
+  font-size:15px;letter-spacing:.12em;color:var(--ink);margin:16px 0 2px;
+}
+.tree-svg text{pointer-events:none}
+.hit{cursor:pointer;transition:transform .2s ease}
+.hit:hover{filter:drop-shadow(0 2px 6px rgba(74,70,66,.18))}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px);
+  background:rgba(74,70,66,.92);color:#FFFDFA;font-size:13px;
+  padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:all .25s ease;z-index:60;max-width:80vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 挂饰气泡 */
+#bubble{
+  position:fixed;z-index:70;display:none;max-width:230px;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px 13px;
+  box-shadow:0 10px 26px rgba(74,70,66,.16);
+  font-size:12.5px;line-height:1.65;color:var(--ink);
+  animation:fadeUp .22s ease;
+}
+#bubble b{display:block;font-weight:600;font-size:11px;letter-spacing:.1em;color:var(--sage-d);margin-bottom:2px}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<noscript>
+  <div style="position:relative;z-index:3;margin:0;padding:44px 22px;text-align:center;color:#4A4642;background:#F7F4EF;font-size:14px;line-height:2">
+    <strong style="font-size:17px">这个页面需要启用 JavaScript</strong><br />
+    请在浏览器设置中允许脚本后刷新，才能答题并装饰圣诞树。
+  </div>
+</noscript>
+
+<div id="app">
+
+  <!-- ================= 1. 首页 ================= -->
+  <section class="screen active" id="home">
+    <div class="eyebrow">2026 · 圣诞特辑</div>
+    <h1 class="title">广播剧人的圣诞树</h1>
+    <p class="subtitle">把今年听过的剧、喜欢的声音，挂到树上去</p>
+    <div class="tree-wrap">
+      <svg class="home-tree" viewBox="0 0 360 480" aria-hidden="true"></svg>
+    </div>
+    <div class="spacer" style="min-height:14px"></div>
+    <button class="btn btn-primary" id="go-intro">开始装饰</button>
+    <p class="foot-note">剧集信息参考剧脉 DramaPulse</p>
+  </section>
+
+  <!-- ================= 2. 引导页 ================= -->
+  <section class="screen" id="intro">
+    <div class="eyebrow">装饰指南</div>
+    <div class="guide-body">
+      <p class="guide-line">回答以下问题，<br />即刻装饰你的“圣诞树”</p>
+      <p class="guide-desc">共 10 题，约 2 分钟。部分题目可上传图片，上传的图片会变成树上的灯球或星星。</p>
+      <div class="guide-icons" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#A8B5C4" stroke-width="1.5" stroke-linecap="round">
+          <rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9CAF9A" stroke-width="1.5" stroke-linecap="round">
+          <path d="M12 2v3"/><circle cx="12" cy="13" r="7"/><path d="M8.5 9.5c1-1.6 2.2-2.4 3.5-2.4"/>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C9A86A" stroke-width="1.5" stroke-linejoin="round">
+          <path d="M12 3l2.6 5.7 6.1.8-4.5 4.3 1.1 6.2L12 17l-5.3 3 1.1-6.2L3.3 9.5l6.1-.8z"/>
+        </svg>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="go-quiz">开始答题</button>
+    <p class="foot-note">答完可保存图片，也可回来重新装饰</p>
+  </section>
+
+  <!-- ================= 3. 答题页 ================= -->
+  <section class="screen" id="quiz">
+    <div class="progress-top">
+      <span id="q-progress-text">第 1 / 10 题</span>
+      <div class="progress-bar"><div class="progress-fill" id="q-progress-fill"></div></div>
+    </div>
+    <button class="link quiz-skip" id="q-skip">跳过这题</button>
+    <div id="q-card-wrap"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-ghost" id="q-prev">上一题</button>
+      <button class="btn btn-primary" id="q-next">下一题</button>
+    </div>
+  </section>
+
+  <!-- ================= 4. 结果页 ================= -->
+  <section class="screen" id="result">
+    <div class="result-head">
+      <div class="eyebrow">你的专属圣诞树</div>
+      <h2 id="result-title">无名氏的圣诞树</h2>
+      <p class="subtitle" id="result-sub">你的广播剧圣诞记忆，都在这棵树上了</p>
+    </div>
+    <div class="tree-wrap">
+      <svg class="result-tree tree-svg" id="result-tree" viewBox="0 0 360 480"></svg>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-ghost" id="btn-again">重新装饰</button>
+      <button class="btn btn-primary" id="btn-save">保存图片</button>
+    </div>
+    <p class="result-foot">好一棵美丽的圣诞树！</p>
+  </section>
+
+</div>
+
+<div id="toast"></div>
+<div id="bubble"></div>
+
+<script>
+"use strict";
+/* =========================================================================
+ * 广播剧人的圣诞树 —— 单文件实现
+ * 1) 状态与存储  2) 下雪  3) 答题流程  4) 圣诞树 SVG 渲染  5) 导出图片
+ * ========================================================================= */
+
+/* ---------------------- 0. 小工具 ---------------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clip = (s, n) => (s && s.length > n ? s.slice(0, n) + "…" : s || "");
+
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ---------------------- 1. 状态 ---------------------- */
+const LS_KEY = "drama-xmas-tree-v2";
+const EMPTY = {
+  q1c: "", q1t: "", q1img: null,
+  q2: "",
+  q3n: [], q3i: [],
+  q4t: "", q4img: null,
+  q5t: "", q5img: null,
+  q6t: "", q6img: null,
+  q7t: "", q7img: null,
+  q8: "",
+  q9t: "", q9img: null,
+  q10: "",
+  skipped: [],   // 跳过的题号
+};
+let A = JSON.parse(JSON.stringify(EMPTY));
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    A = Object.assign(JSON.parse(JSON.stringify(EMPTY)), d || {});
+    if (!Array.isArray(A.q3n)) A.q3n = [];
+    if (!Array.isArray(A.q3i)) A.q3i = [];
+    if (!Array.isArray(A.skipped)) A.skipped = [];
+  } catch (e) { /* 忽略损坏的本地数据 */ }
+}
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(A));
+  } catch (e) {
+    // 容量不足：退化为不保存图片，页面继续可用
+    try {
+      const lite = JSON.parse(JSON.stringify(A));
+      ["q1img", "q4img", "q5img", "q6img", "q7img", "q9img"].forEach((k) => (lite[k] = null));
+      lite.q3i = [];
+      localStorage.setItem(LS_KEY, JSON.stringify(lite));
+      toast("图片较多，刷新后可能需要重新上传");
+    } catch (e2) { /* 完全不可用则放弃持久化 */ }
+  }
+}
+
+/* ---------------------- 2. 下雪特效 ---------------------- */
+(function snow() {
+  const cv = $("#snow");
+  const ctx = cv.getContext("2d");
+  let W = 0, H = 0, flakes = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round(Math.min(70, Math.max(34, (W * H) / 14000)));
+    flakes = Array.from({ length: count }, () => newFlake(true));
+  }
+  function newFlake(spread) {
+    return {
+      x: Math.random() * W,
+      y: spread ? Math.random() * H : -8,
+      r: 0.8 + Math.random() * 1.9,
+      vy: 0.25 + Math.random() * 0.55,
+      vx: -0.18 + Math.random() * 0.36,
+      ph: Math.random() * Math.PI * 2,
+      a: 0.28 + Math.random() * 0.4,
+      line: Math.random() < 0.22, // 少数画成小六角线
+    };
+  }
+  function tick(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.ph += 0.01;
+      f.x += f.vx + Math.sin(f.ph) * 0.22;
+      f.y += f.vy;
+      if (f.y > H + 10 || f.x < -12 || f.x > W + 12) Object.assign(f, newFlake(false));
+      ctx.globalAlpha = f.a;
+      ctx.fillStyle = "#FFFFFF";
+      if (f.line) {
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 0.9;
+        const r = f.r * 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const ang = (Math.PI / 3) * i;
+          ctx.moveTo(f.x - Math.cos(ang) * r, f.y - Math.sin(ang) * r);
+          ctx.lineTo(f.x + Math.cos(ang) * r, f.y + Math.sin(ang) * r);
+        }
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(tick);
+})();
+
+/* ---------------------- 3. 配色方案 ---------------------- */
+const PALETTES = {
+  classic: {
+    name: "经典红绿金", tree: "#7E9276", dark: "#5E7259", trunk: "#8A7A63",
+    balls: ["#B57A6E", "#C9A86A", "#7E9276", "#D8C9B0", "#A98F7B"],
+    accent: "#C9A86A", lights: "#EFE2BB", swatch: ["#7E9276", "#B57A6E", "#C9A86A"],
+  },
+  pink: {
+    name: "浪漫粉色", tree: "#D8B4B0", dark: "#B98C93", trunk: "#A98F82",
+    balls: ["#F3E6E2", "#C99BA0", "#D8B4B0", "#B98C93", "#E2C6C2"],
+    accent: "#C99BA0", lights: "#F8E7E6", swatch: ["#D8B4B0", "#C99BA0", "#F3E6E2"],
+  },
+  macaron: {
+    name: "马卡龙配色", tree: "#B7D3C6", dark: "#8FB4A4", trunk: "#A99C88",
+    balls: ["#E7D6A8", "#C6BED6", "#E8B4B8", "#B7D3C6", "#DCE5ED"],
+    accent: "#C6BED6", lights: "#F3ECD6", swatch: ["#B7D3C6", "#E7D6A8", "#C6BED6"],
+  },
+  silver: {
+    name: "简约白银", tree: "#C9CDD2", dark: "#A9AFB6", trunk: "#A8A296",
+    balls: ["#FAFAF8", "#D9CBB0", "#A8B5C4", "#E8E0D5", "#BFC6CC"],
+    accent: "#D9CBB0", lights: "#FFFFFF", swatch: ["#C9CDD2", "#FAFAF8", "#D9CBB0"],
+  },
+  retro: {
+    name: "复古七彩", tree: "#7F9377", dark: "#66795F", trunk: "#96795E",
+    balls: ["#B0766A", "#D2B26F", "#7F9377", "#93A6B4", "#B4919A"],
+    accent: "#D2B26F", lights: "#EDE0B4", swatch: ["#B0766A", "#D2B26F", "#7F9377"],
+  },
+};
+const PAL_ORDER = ["classic", "pink", "macaron", "silver", "retro"];
+
+/* ---------------------- 4. 题目定义（文案逐字照搬） ---------------------- */
+const QS = [
+  {
+    n: 1, type: "choiceOther", title: "2026年你最喜欢听的一部广播剧是？",
+    opts: ["触礁", "星期天的病人", "重置年", "冬日迟", "使坏", "其他（可自行填写）"],
+    otherHint: "请输入剧名", upload: 1, uploadHint: "上传这部剧的海报，它会变成树顶的星星",
+  },
+  {
+    n: 2, type: "choice", title: "你更喜欢什么风格的广播剧？",
+    opts: ["感情流", "剧情流", "都可以，看心情"],
+    hint: "会影响树上挂饰的种类与配色点缀",
+  },
+  { n: 3, type: "chips", title: "你对哪个配音演员更有好感？（至多填写5位）", max: 5, upload: 5, uploadHint: "可为每位 CV 上传一张图，变成一颗灯球" },
+  { n: 4, type: "text", title: "2026年追剧体验最好的是哪一部剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传剧照，会做成姜饼人挂件上的徽章" },
+  { n: 5, type: "text", title: "2026年听到最让你开心的是哪一部剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传图片，贴在礼物盒上" },
+  { n: 6, type: "text", title: "圣诞月在听的是什么剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传图片，做成拐杖糖上的圆徽章" },
+  { n: 7, type: "text", title: "2027年最期待哪位配音演员上线新剧？", placeholder: "填写 CV 名字", upload: 1, uploadHint: "上传头像，嵌进那颗许愿星" },
+  { n: 8, type: "palette", title: "喜欢什么配色的圣诞树？" },
+  { n: 9, type: "text", title: "圣诞节必听的剧集是？", placeholder: "填写剧名", upload: 1, uploadHint: "上传封面，挂在铃铛下的小圆牌" },
+  { n: 10, type: "nick", title: "请填写您的昵称，生成专属你的广播剧圣诞树。", placeholder: "例如：小满" },
+];
+
+/* ---------------------- 5. 画面切换 ---------------------- */
+function show(id) {
+  $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+  window.scrollTo(0, 0);
+}
+
+/* ---------------------- 6. 图片读取与压缩 ---------------------- */
+function pickImage(maxSide) {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.style.display = "none";
+    document.body.appendChild(input);
+    input.onchange = () => {
+      const f = input.files && input.files[0];
+      if (!f) return resolve(null);
+      const fr = new FileReader();
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const lim = maxSide || 600;
+          let w = img.naturalWidth, h = img.naturalHeight;
+          const s = Math.min(1, lim / Math.max(w, h));
+          w = Math.round(w * s); h = Math.round(h * s);
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          let out = fr.result;
+          try { out = c.toDataURL("image/jpeg", 0.82); } catch (e) { /* 保留原 dataURL */ }
+          resolve(out);
+        };
+        img.onerror = () => resolve(fr.result);
+        img.src = fr.result;
+      };
+      fr.onerror = () => resolve(null);
+      fr.readAsDataURL(f);
+    };
+    input.click();
+    setTimeout(() => input.remove(), 30000);
+  });
+}
+
+/* ---------------------- 7. 题目渲染 ---------------------- */
+let idx = 0;
+
+function renderQuestion() {
+  const q = QS[idx];
+  $("#q-progress-text").textContent = `第 ${q.n} / 10 题`;
+  $("#q-progress-fill").style.width = `${(q.n / 10) * 100}%`;
+  $("#q-prev").style.visibility = idx === 0 ? "hidden" : "visible";
+  $("#q-next").textContent = idx === QS.length - 1 ? "装饰我的圣诞树" : "下一题";
+
+  const wrap = $("#q-card-wrap");
+  wrap.innerHTML = `
+    <div class="q-card">
+      <div class="q-no">Q${String(q.n).padStart(2, "0")}</div>
+      <h3 class="q-title">${esc(q.title)}</h3>
+      <div class="q-body" id="q-body"></div>
+    </div>`;
+  const body = $("#q-body");
+
+  if (q.type === "choice" || q.type === "choiceOther") {
+    const key = q.n === 1 ? "q1c" : "q2";
+    const cur = A[key];
+    q.opts.forEach((label, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt" + (cur === label ? " sel" : "");
+      b.innerHTML = `<span class="dot"></span><span class="idx">${i + 1}</span><span>${esc(label)}</span>`;
+      b.onclick = () => {
+        A[key] = label;
+        Array.from(body.querySelectorAll(".opt")).forEach((el) => el.classList.remove("sel"));
+        b.classList.add("sel");
+        if (q.type === "choiceOther") toggleOther(q, body);
+        saveState();
+      };
+      body.appendChild(b);
+    });
+    if (q.type === "choiceOther") {
+      const anchor = document.createElement("div");
+      anchor.id = "other-anchor";
+      body.appendChild(anchor);
+      toggleOther(q, body);
+    }
+    if (q.hint) body.insertAdjacentHTML("beforeend", `<p class="q-hint">${esc(q.hint)}</p>`);
+    if (q.upload) body.appendChild(uploadBlock("q1img", q.uploadHint));
+  }
+
+  if (q.type === "chips") {
+    body.innerHTML = `
+      <div class="add-row">
+        <input class="field" id="cv-input" placeholder="输入配音演员名字" maxlength="12" />
+        <button class="btn" id="cv-add" type="button">添加</button>
+      </div>
+      <p class="q-hint" id="cv-hint">最多 5 位，按回车也可以添加</p>
+      <div class="chip-row" id="cv-chips"></div>`;
+    const input = $("#cv-input"), addBtn = $("#cv-add"), chips = $("#cv-chips");
+    const paint = () => {
+      chips.innerHTML = A.q3n.map((n, i) =>
+        `<span class="chip">${esc(n)}<button type="button" data-i="${i}" aria-label="删除">×</button></span>`).join("");
+      chips.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+        A.q3n.splice(+b.dataset.i, 1);
+        A.q3i.splice(+b.dataset.i, 1);
+        saveState(); paint();
+      }));
+      const full = A.q3n.length >= 5;
+      input.disabled = full;
+      addBtn.disabled = full;
+      $("#cv-hint").textContent = full ? "已达到 5 位上限" : "最多 5 位，按回车也可以添加";
+    };
+    const add = () => {
+      const v = input.value.trim();
+      if (!v) return;
+      if (A.q3n.length >= 5) { toast("已达到 5 位上限"); return; }
+      if (A.q3n.includes(v)) { toast("这位已经添加过了"); return; }
+      A.q3n.push(v);
+      input.value = "";
+      saveState(); paint();
+    };
+    addBtn.onclick = add;
+    input.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } };
+    paint();
+    body.appendChild(uploadBlock("q3i", q.uploadHint, 5, true));
+  }
+
+  if (q.type === "text") {
+    const key = `q${q.n}t`;
+    body.innerHTML = `<input class="field" id="q-text" placeholder="${esc(q.placeholder || "填写剧名")}" value="${esc(A[key] || "")}" maxlength="30" />`;
+    $("#q-text").oninput = (e) => { A[key] = e.target.value.trim(); saveState(); };
+    body.appendChild(uploadBlock(`q${q.n}img`, q.uploadHint));
+  }
+
+  if (q.type === "palette") {
+    const grid = document.createElement("div");
+    grid.className = "palette-grid";
+    PAL_ORDER.forEach((k) => {
+      const p = PALETTES[k];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pal-card" + (A.q8 === k ? " sel" : "");
+      b.innerHTML = `<div class="pal-dots">${p.swatch.map((c) => `<i style="background:${c}"></i>`).join("")}</div>
+        <div class="pal-name">${esc(p.name)}</div>`;
+      b.onclick = () => {
+        A.q8 = k;
+        Array.from(grid.children).forEach((el) => el.classList.remove("sel"));
+        b.classList.add("sel");
+        saveState();
+      };
+      grid.appendChild(b);
+    });
+    body.appendChild(grid);
+    body.insertAdjacentHTML("beforeend", `<p class="q-hint">选好后，结果页整棵树的配色会跟着变</p>`);
+  }
+
+  if (q.type === "nick") {
+    body.innerHTML = `<input class="field" id="nick-input" placeholder="${esc(q.placeholder)}" value="${esc(A.q10 || "")}" maxlength="12" />
+      <p class="q-hint">昵称会用在结果页的标题和树下的木牌上</p>`;
+    $("#nick-input").oninput = (e) => { A.q10 = e.target.value.trim(); saveState(); };
+  }
+}
+
+/* Q1 选择「其他（可自行填写）」时展开文本框 */
+function toggleOther(q, body) {
+  const exist = body.querySelector("#other-wrap");
+  const need = A.q1c === "其他（可自行填写）";
+  if (need && !exist) {
+    const div = document.createElement("div");
+    div.id = "other-wrap";
+    div.style.margin = "2px 0 10px";
+    div.innerHTML = `<input class="field" id="q1-other" placeholder="${esc(q.otherHint)}" value="${esc(A.q1t || "")}" maxlength="30" />`;
+    // 固定插到选项之后的锚点容器里，不依赖上传区位置
+    const anchor = body.querySelector("#other-anchor");
+    if (anchor) anchor.appendChild(div);
+    else body.insertBefore(div, body.firstChild);
+    $("#q1-other").oninput = (e) => { A.q1t = e.target.value.trim(); saveState(); };
+    $("#q1-other").focus();
+  } else if (!need && exist) {
+    exist.remove();
+  }
+}
+
+/* 上传区（unit=单图 key 为字符串；multi=多图 key 为数组） */
+function uploadBlock(key, hint, maxCount, multi) {
+  const box = document.createElement("div");
+  box.style.marginTop = "14px";
+  box.innerHTML = `
+    ${hint ? `<p class="q-hint" style="margin-bottom:8px">${esc(hint)}</p>` : ""}
+    <div class="upload-zone" role="button" tabindex="0">
+      <span class="plus">＋</span>上传图片
+    </div>
+    <div class="thumbs"></div>`;
+  const zone = box.querySelector(".upload-zone");
+  const thumbs = box.querySelector(".thumbs");
+
+  const paint = () => {
+    const list = multi ? (A[key] || []) : (A[key] ? [A[key]] : []);
+    thumbs.innerHTML = list.map((src, i) =>
+      `<div class="thumb"><img src="${src}" alt="已上传图片" /><button class="rm" type="button" data-i="${i}" aria-label="删除">×</button></div>`).join("");
+    thumbs.querySelectorAll(".rm").forEach((b) => (b.onclick = () => {
+      if (multi) A[key].splice(+b.dataset.i, 1);
+      else A[key] = null;
+      saveState(); paint();
+    }));
+    const limit = multi ? (maxCount || 5) : 1;
+    const full = (multi ? (A[key] || []).length : (A[key] ? 1 : 0)) >= limit;
+    zone.style.display = full ? "none" : "block";
+  };
+
+  const handle = async () => {
+    const limit = multi ? (maxCount || 5) : 1;
+    if (!multi && A[key]) return;
+    if (multi && (A[key] || []).length >= limit) return;
+    const data = await pickImage(600);
+    if (!data) return;
+    if (multi) { A.q3i = A.q3i || []; A.q3i.push(data); }
+    else A[key] = data;
+    saveState(); paint();
+  };
+
+  zone.onclick = handle;
+  zone.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handle(); } };
+  paint();
+  return box;
+}
+
+/* ---------------------- 8. 圣诞树 SVG ---------------------- */
+/* 树形：三层松枝 + 树干 + 雪地；坐标系 360×480 */
+const LAYERS = [
+  { apexY: 60, botY: 150, halfW: 66 },
+  { apexY: 128, botY: 250, halfW: 100 },
+  { apexY: 205, botY: 355, halfW: 132 },
+];
+
+function layerPath(cx, l) {
+  const yb = l.botY, w = l.halfW;
+  // 底边做三个小弧，形成松枝的波浪感
+  return `M ${cx} ${l.apexY}
+    L ${cx + w} ${yb}
+    Q ${cx + w * 0.66} ${yb + 9} ${cx + w * 0.40} ${yb}
+    Q ${cx + w * 0.20} ${yb - 8} ${cx} ${yb + 1}
+    Q ${cx - w * 0.20} ${yb - 8} ${cx - w * 0.40} ${yb}
+    Q ${cx - w * 0.66} ${yb + 9} ${cx - w} ${yb}
+    Z`;
+}
+
+function starPath(cx, cy, ro, ri, pts) {
+  pts = pts || 5;
+  let d = "";
+  for (let i = 0; i < pts * 2; i++) {
+    const r = i % 2 === 0 ? ro : ri;
+    const ang = -Math.PI / 2 + (Math.PI / pts) * i;
+    const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+    d += (i === 0 ? "M " : "L ") + x.toFixed(2) + " " + y.toFixed(2) + " ";
+  }
+  return d + "Z";
+}
+
+/* 小挂饰：通用「细线圆球」 */
+function ballNode(x, y, r, color, img, label, tip, idp) {
+  const cid = `bc-${idp}`;
+  let inner;
+  if (img) {
+    inner = `<image href="${img}" x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}"
+      preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})" />`;
+  } else {
+    const fs = (label || "").length > 3 ? r * 0.36 : r * 0.46;
+    inner = `<text x="${x}" y="${y + fs * 0.36}" text-anchor="middle" font-size="${fs.toFixed(1)}"
+      fill="#4A4642" opacity=".78" font-family="PingFang SC,sans-serif">${esc(label || "")}</text>`;
+  }
+  return `<g class="hit" data-tip="${esc(tip)}">
+    <defs><clipPath id="${cid}"><circle cx="${x}" cy="${y}" r="${r - 1.2}" /></clipPath></defs>
+    <line x1="${x}" y1="${y - r - 9}" x2="${x}" y2="${y - r}" stroke="#8A8578" stroke-width="1" opacity=".55" />
+    <circle cx="${x}" cy="${y}" r="${r}" fill="${color}" opacity="${img ? ".35" : ".72"}" stroke="#FFFDFA" stroke-width="1.6" />
+    ${inner}
+    <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#8A8578" stroke-width="1" opacity=".45" />
+    <rect x="${x - 3}" y="${y - r - 4}" width="6" height="4" rx="1.4" fill="#C9A86A" opacity=".9" />
+  </g>`;
+}
+
+/* 树顶星星（可嵌图） */
+function topperNode(x, y, r, pal, img, label, tip) {
+  const sp = starPath(x, y, r, r * 0.46);
+  const cid = "clip-topper";
+  const inner = img
+    ? `<defs><clipPath id="${cid}"><path d="${sp}" /></clipPath></defs>
+       <image href="${img}" x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}"
+         preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})" />`
+    : `<path d="${sp}" fill="${pal.accent}" opacity=".92" stroke="#FFFDFA" stroke-width="1.2" />`;
+  const labelFlag = label
+    ? `<g><line x1="${x}" y1="${y + r + 2}" x2="${x}" y2="${y + r + 12}" stroke="#8A8578" stroke-width="1" opacity=".5" />
+       <rect x="${x - 34}" y="${y + r + 12}" width="68" height="18" rx="4" fill="#FFFDFA" stroke="#DCD3C4" />
+       <text x="${x}" y="${y + r + 24.5}" text-anchor="middle" font-size="10" fill="#4A4642"
+         font-family="Songti SC,serif">${esc(clip(label, 7))}</text></g>`
+    : "";
+  return `<g class="hit" data-tip="${esc(tip)}">
+    <g class="twinkle" style="animation:tw 3.2s ease-in-out infinite">
+      <path d="${sp}" fill="none" stroke="${pal.accent}" stroke-width="1.2" opacity=".5" transform="translate(${x} ${y}) scale(1.28) translate(${-x} ${-y})" />
+      ${inner}
+    </g>
+    ${labelFlag}
+  </g>`;
+}
+
+/* 姜饼人 */
+function gingerNode(x, y, pal, img, label, tip) {
+  const body = `<g stroke="#8A7A63" stroke-width="1.4" fill="#D9B99B" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="${x}" cy="${y - 13}" r="6.5" />
+      <rect x="${x - 8}" y="${y - 5}" width="16" height="15" rx="4.5" />
+      <line x1="${x - 8}" y1="${y - 1}" x2="${x - 15}" y2="${y + 6}" />
+      <line x1="${x + 8}" y1="${y - 1}" x2="${x + 15}" y2="${y + 6}" />
+      <line x1="${x - 4}" y1="${y + 10}" x2="${x - 7}" y2="${y + 18}" />
+      <line x1="${x + 4}" y1="${y + 10}" x2="${x + 7}" y2="${y + 18}" />
+      <circle cx="${x - 2.5}" cy="${y - 14}" r=".9" fill="#8A7A63" stroke="none" />
+      <circle cx="${x + 2.5}" cy="${y - 14}" r=".9" fill="#8A7A63" stroke="none" />
+    </g>`;
+  const badge = img
+    ? `<defs><clipPath id="clip-ginger"><circle cx="${x}" cy="${y + 1}" r="7" /></clipPath></defs>
+       <image href="${img}" x="${x - 7}" y="${y - 6}" width="14" height="14" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-ginger)" />
+       <circle cx="${x}" cy="${y + 1}" r="7" fill="none" stroke="#8A7A63" stroke-width="1.2" />`
+    : `<path d="M ${x - 4} ${y + 1} h8" stroke="#FFFDFA" stroke-width="1.6" stroke-linecap="round" opacity=".8" />`;
+  const tag = label ? tagNode(x, y + 26, label, 76) : "";
+  return `<g class="hit" data-tip="${esc(tip)}">
+    <line x1="${x}" y1="${y - 22}" x2="${x}" y2="${y - 19}" stroke="#8A8578" stroke-width="1" opacity=".5" />
+    ${body}${badge}${tag}
+  </g>`;
+}
+
+/* 文字小标签（挂在挂饰下方） */
+function tagNode(x, y, label, w) {
+  const width = w || Math.max(44, Math.min(96, String(label).length * 11 + 14));
+  return `<g>
+    <rect x="${x - width / 2}" y="${y}" width="${width}" height="17" rx="4.5" fill="#FFFDFA" stroke="#DCD3C4" opacity=".97" />
+    <text x="${x}" y="${y + 12}" text-anchor="middle" font-size="9.5" fill="#4A4642"
+      font-family="Songti SC,serif">${esc(clip(label, 8))}</text>
+  </g>`;
+}
+
+/* 礼物盒 */
+function giftNode(x, y, pal, img, label, tip) {
+  const w = 30, h = 24;
+  const boxArt = `<g stroke="#8A7A63" stroke-width="1.3" fill="${pal.balls[0]}" opacity=".9">
+      <rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="2.5" />
+      <rect x="${x - w / 2}" y="${y - 6}" width="${w}" height="7" rx="2.5" />
+    </g>
+    <g stroke="#FFFDFA" stroke-width="2.2" opacity=".95">
+      <line x1="${x}" y1="${y - 6}" x2="${x}" y2="${y + h}" />
+      <line x1="${x - w / 2}" y1="${y + 8}" x2="${x + w / 2}" y2="${y + 8}" />
+    </g>
+    <path d="M ${x} ${y - 6} q -9 -8 -1 -9 q 6 -1 1 9 q 8 -6 9 1 q 1 6 -9 8" fill="none" stroke="#C9A86A" stroke-width="1.4" stroke-linejoin="round" />`;
+  const face = img
+    ? `<defs><clipPath id="clip-gift"><rect x="${x - 11}" y="${y + 4}" width="22" height="16" rx="2" /></clipPath></defs>
+       <image href="${img}" x="${x - 11}" y="${y + 4}" width="22" height="16" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-gift)" />
+       <rect x="${x - 11}" y="${y + 4}" width="22" height="16" rx="2" fill="none" stroke="#FFFDFA" stroke-width="1.4" />`
+    : "";
+  return `<g class="hit" data-tip="${esc(tip)}">
+    <line x1="${x}" y1="${y - 12}" x2="${x}" y2="${y - 6}" stroke="#8A8578" stroke-width="1" opacity=".5" />
+    ${boxArt}${face}${label ? tagNode(x, y + h + 4, label, 76) : ""}
+  </g>`;
+}
+
+/* 拐杖糖 */
+function caneNode(x, y, pal, img, label, tip) {
+  const d = `M ${x} ${y + 26} L ${x} ${y + 8} A 9 9 0 1 1 ${x + 18} ${y + 8} L ${x + 18} ${y + 16}`;
+  const stripe = `<path d="${d}" fill="none" stroke="#FFFDFA" stroke-width="1.6" stroke-dasharray="3 6" opacity=".85" />`;
+  const badge = img
+    ? `<defs><clipPath id="clip-cane"><circle cx="${x}" cy="${y + 20}" r="7" /></clipPath></defs>
+       <image href="${img}" x="${x - 7}" y="${y + 13}" width="14" height="14" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-cane)" />
+       <circle cx="${x}" cy="${y + 20}" r="7" fill="none" stroke="#FFFDFA" stroke-width="1.3" />`
+    : "";
+  return `<g class="hit" data-tip="${esc(tip)}">
+    <path d="${d}" fill="none" stroke="#B57A6E" stroke-width="7" stroke-linecap="round" opacity=".85" />
+    ${stripe}${badge}
+    ${label ? tagNode(x + 9, y + 30, label, 72) : ""}
+  </g>`;
+}
+
+/* 许愿星（带拖尾） */
+function wishNode(x, y, pal, img, label, tip) {
+  const sp = starPath(x, y, 11, 5);
+  const trail = `<path d="M ${x + 14} ${y - 12} Q ${x + 46} ${y - 34} ${x + 62} ${y - 30}" fill="none"
+      stroke="#C9A86A" stroke-width="1.1" stroke-dasharray="3 4" opacity=".65" />`;
+  const inner = img
+    ? `<defs><clipPath id="clip-wish"><path d="${sp}" /></clipPath></defs>
+       <image href="${img}" x="${x - 11}" y="${y - 11}" width="22" height="22" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-wish)" />
+       <path d="${sp}" fill="none" stroke="#FFFDFA" stroke-width="1" />`
+    : `<path d="${sp}" fill="${pal.accent}" opacity=".95" stroke="#FFFDFA" stroke-width="1" />`;
+  const labelG = label
+    ? `<text x="${x}" y="${y + 22}" text-anchor="middle" font-size="8.5" fill="#8A8578"
+        font-family="PingFang SC,sans-serif">2027 · ${esc(clip(label, 6))}</text>`
+    : "";
+  return `<g class="hit" data-tip="${esc(tip)}">${trail}<g class="twinkle" style="animation:tw 4s ease-in-out infinite">${inner}</g>${labelG}</g>`;
+}
+
+/* 铃铛 */
+function bellNode(x, y, pal, img, label, tip) {
+  const b = `M ${x - 11} ${y + 7} Q ${x - 11} ${y - 12} ${x} ${y - 12} Q ${x + 11} ${y - 12} ${x + 11} ${y + 7} Z`;
+  const badge = img
+    ? `<defs><clipPath id="clip-bell"><circle cx="${x}" cy="${y + 18}" r="6.5" /></clipPath></defs>
+       <image href="${img}" x="${x - 6.5}" y="${y + 11.5}" width="13" height="13" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-bell)" />
+       <circle cx="${x}" cy="${y + 18}" r="6.5" fill="none" stroke="#8A7A63" stroke-width="1" />`
+    : "";
+  return `<g class="hit" data-tip="${esc(tip)}">
+    <line x1="${x}" y1="${y - 18}" x2="${x}" y2="${y - 12}" stroke="#8A8578" stroke-width="1" opacity=".5" />
+    <path d="${b}" fill="#E5D6B8" stroke="#8A7A63" stroke-width="1.3" opacity=".95" />
+    <circle cx="${x}" cy="${y + 9}" r="2.2" fill="#8A7A63" />
+    ${badge}
+    ${label ? tagNode(x, y + 26, label, 72) : ""}
+  </g>`;
+}
+
+/* Q2 风格小元素 */
+function styleBits(style, pal) {
+  const out = [];
+  if (style === "感情流" || style === "都可以，看心情") {
+    out.push(heart(212, 262, 7, "#D8B4B0"));
+    out.push(heart(150, 330, 6, "#C99BA0"));
+  }
+  if (style === "剧情流" || style === "都可以，看心情") {
+    out.push(snowFlake(158, 232, 7));
+    out.push(snowFlake(228, 312, 6));
+  }
+  if (style === "剧情流") out.push(book(196, 300, pal));
+  if (style === "都可以，看心情") out.push(starSmall(176, 268, 5, pal.accent));
+  return out.join("");
+}
+function heart(x, y, r, c) {
+  return `<path d="M ${x} ${y + r * 0.9} C ${x - r * 1.6} ${y - r * 0.3} ${x - r * 0.7} ${y - r * 1.5} ${x} ${y - r * 0.45}
+    C ${x + r * 0.7} ${y - r * 1.5} ${x + r * 1.6} ${y - r * 0.3} ${x} ${y + r * 0.9} Z"
+    fill="${c}" opacity=".65" stroke="#FFFDFA" stroke-width="1" />`;
+}
+function snowFlake(x, y, r) {
+  let g = `<g stroke="#A8B5C4" stroke-width="1.1" opacity=".8" stroke-linecap="round">`;
+  for (let i = 0; i < 3; i++) {
+    const a = (Math.PI / 3) * i;
+    g += `<line x1="${x - Math.cos(a) * r}" y1="${y - Math.sin(a) * r}" x2="${x + Math.cos(a) * r}" y2="${y + Math.sin(a) * r}" />`;
+  }
+  return g + `</g>`;
+}
+function book(x, y, pal) {
+  return `<g stroke="#8A7A63" stroke-width="1.1" fill="#FFFDFA" opacity=".9">
+    <path d="M ${x - 9} ${y - 6} q 4 -3 9 0 q 5 -3 9 0 v 13 q -4 -3 -9 0 q -5 -3 -9 0 z" />
+    <line x1="${x}" y1="${y - 5}" x2="${x}" y2="${y + 7}" stroke-opacity=".5" />
+  </g>`;
+}
+function starSmall(x, y, r, c) {
+  return `<path d="${starPath(x, y, r, r * 0.45, 4)}" fill="${c}" opacity=".7" />`;
+}
+
+/* 灯串：两束从树梢垂到树腰的细光串，不横穿树身 */
+function lights(pal) {
+  const strings = [
+    [[152, 98], [146, 134], [138, 172], [128, 210], [116, 250], [106, 288]],
+    [[210, 108], [216, 146], [224, 186], [234, 226], [246, 266], [256, 304]],
+  ];
+  let out = "";
+  strings.forEach((pts, si) => {
+    const d = "M " + pts.map((p) => p.join(" ")).join(" Q ");
+    out += `<path d="M ${pts[0].join(" ")} ${pts.slice(1).map((p, i) => `Q ${p[0]} ${p[1] - 6} ${p[0]} ${p[1]}`).join(" ")}"
+      fill="none" stroke="#C9A86A" stroke-width=".9" opacity=".42" stroke-linejoin="round" />`;
+    pts.forEach((p, i) => {
+      out += `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${pal.lights}" stroke="#C9A86A" stroke-width=".45"
+        class="twinkle" style="animation:tw ${2.2 + ((i + si) % 4) * 0.5}s ease-in-out ${(i * 0.2 + si * 0.3).toFixed(2)}s infinite" />`;
+    });
+  });
+  return out;
+}
+
+/* 主渲染：palette + items + 昵称 */
+function treeSVG(opts) {
+  const pal = opts.pal, items = opts.items || [], nick = opts.nick || "";
+  const ground = `
+    <path d="M 14 426 Q 90 406 180 414 Q 270 406 346 426 L 346 480 L 14 480 Z" fill="#FFFDFA" opacity=".92" />
+    <path d="M 14 426 Q 90 406 180 414 Q 270 406 346 426" fill="none" stroke="#E8E0D5" stroke-width="1.4" />`;
+  const tree = [...LAYERS].reverse().map((l) =>
+    `<path d="${layerPath(180, l)}" fill="${pal.tree}" opacity=".72" stroke="${pal.dark}" stroke-width="1.8" stroke-linejoin="round" />`).join("");
+  const trunk = `<rect x="168" y="352" width="24" height="52" rx="4" fill="${pal.trunk}" opacity=".7" stroke="${pal.trunk}" stroke-width="1.2" />`;
+  const sign = nick
+    ? `<g>
+        <line x1="180" y1="446" x2="180" y2="462" stroke="#A9A08F" stroke-width="2" />
+        <rect x="132" y="430" width="96" height="26" rx="5" fill="#F1EAE0" stroke="#C9BFAE" stroke-width="1.2" />
+        <text x="180" y="447" text-anchor="middle" font-size="10.5" fill="#4A4642"
+          font-family="Songti SC,serif">${esc(clip(nick, 8))} · 2026</text>
+      </g>`
+    : "";
+
+  return `<g>
+    ${ground}
+    ${trunk}
+    ${tree}
+    ${lights(pal)}
+    ${items.join("")}
+    ${sign}
+  </g>`;
+}
+
+/* ---------------------- 9. 组装装饰 ---------------------- */
+const SLOTS = {
+  balls: [
+    { x: 132, y: 194, r: 16 },
+    { x: 236, y: 208, r: 16 },
+    { x: 140, y: 268, r: 17 },
+    { x: 244, y: 302, r: 17 },
+    { x: 180, y: 338, r: 19 },
+  ],
+  ginger: { x: 102, y: 308 },
+  gift: { x: 276, y: 338 },
+  cane: { x: 270, y: 232 },
+  wish: { x: 312, y: 128 },
+  bell: { x: 94, y: 226 },
+};
+
+function buildItems() {
+  const items = [];
+  const styleBitsHtml = styleBits(A.q2, PALETTES[A.q8] || PALETTES.classic);
+  const pal = PALETTES[A.q8] || PALETTES.classic;
+
+  /* Q1 → 树顶星 + 剧名旗 */
+  const q1Val = A.q1c === "其他（可自行填写）" ? (A.q1t || "") : (A.q1c || "");
+  if (q1Val && !A.skipped.includes(1)) {
+    items.push(topperNode(180, 44, 23, pal, A.q1img, q1Val, `Q1 · 2026 最爱：${q1Val}`));
+  } else {
+    // 未答题也保留一颗纯装饰小星，避免顶端空缺
+    items.push(`<path d="${starPath(180, 44, 20, 9)}" fill="${pal.accent}" opacity=".55" stroke="#FFFDFA" stroke-width="1.2" />`);
+  }
+
+  /* Q3 → 灯球（最多 5 颗，图片与名字一一对应） */
+  const names = (A.q3n || []).filter(Boolean).slice(0, 5);
+  const imgs = A.q3i || [];
+  names.forEach((name, i) => {
+    const s = SLOTS.balls[i] || SLOTS.balls[SLOTS.balls.length - 1];
+    const color = pal.balls[i % pal.balls.length];
+    items.push(ballNode(s.x, s.y, s.r, color, imgs[i] || null, name, `Q3 · 好感 CV：${name}`, `q3-${i}`));
+  });
+  // 若没有填写 CV 但有上传图，图片也各成一颗灯球
+  if (!names.length && imgs.length) {
+    imgs.slice(0, 5).forEach((src, i) => {
+      const s = SLOTS.balls[i];
+      items.push(ballNode(s.x, s.y, s.r, pal.balls[i % pal.balls.length], src, "", `Q3 · 上传的头像`, `q3img-${i}`));
+    });
+  }
+
+  /* Q4 → 姜饼人 */
+  if (A.q4t && !A.skipped.includes(4)) {
+    items.push(gingerNode(SLOTS.ginger.x, SLOTS.ginger.y, pal, A.q4img, A.q4t, `Q4 · 追剧体验最好：${A.q4t}`));
+  }
+  /* Q5 → 礼物盒 */
+  if (A.q5t && !A.skipped.includes(5)) {
+    items.push(giftNode(SLOTS.gift.x, SLOTS.gift.y, pal, A.q5img, A.q5t, `Q5 · 最开心：${A.q5t}`));
+  }
+  /* Q6 → 拐杖糖 */
+  if (A.q6t && !A.skipped.includes(6)) {
+    items.push(caneNode(SLOTS.cane.x, SLOTS.cane.y, pal, A.q6img, A.q6t, `Q6 · 圣诞月正在听：${A.q6t}`));
+  }
+  /* Q7 → 许愿星 */
+  if (A.q7t && !A.skipped.includes(7)) {
+    items.push(wishNode(SLOTS.wish.x, SLOTS.wish.y, pal, A.q7img, A.q7t, `Q7 · 2027 期待：${A.q7t}`));
+  }
+  /* Q9 → 铃铛 */
+  if (A.q9t && !A.skipped.includes(9)) {
+    items.push(bellNode(SLOTS.bell.x, SLOTS.bell.y, pal, A.q9img, A.q9t, `Q9 · 圣诞必听：${A.q9t}`));
+  }
+
+  return { items, styleBitsHtml };
+}
+
+function renderResult() {
+  const pal = PALETTES[A.q8] || PALETTES.classic;
+  const { items, styleBitsHtml } = buildItems();
+  const nick = (A.q10 || "").trim();
+  $("#result-title").textContent = `${nick || "无名氏"}的圣诞树`;
+  $("#result-sub").textContent = nick
+    ? `「${nick}」的广播剧圣诞记忆，都在这棵树上了`
+    : "你的广播剧圣诞记忆，都在这棵树上了";
+
+  const svg = $("#result-tree");
+  svg.innerHTML = treeSVG({ pal, items: items.concat([styleBitsHtml || ""]), nick });
+}
+
+/* 首页静态小树（不放用户数据的装饰，只有彩灯与雪花） */
+function renderHomeTree() {
+  const pal = PALETTES.macaron;
+  const svg = $(".home-tree");
+  svg.innerHTML = `<g>
+    ${[...LAYERS].reverse().map((l) => `<path d="${layerPath(180, l)}" fill="${pal.tree}" opacity=".68" stroke="${pal.dark}" stroke-width="1.8" stroke-linejoin="round" />`).join("")}
+    <rect x="168" y="352" width="24" height="52" rx="4" fill="${pal.trunk}" opacity=".7" />
+    ${lights(pal)}
+    <path d="${starPath(180, 44, 20, 9)}" fill="${pal.accent}" opacity=".85" stroke="#FFFDFA" stroke-width="1.2" />
+    <path d="M 14 426 Q 90 406 180 414 Q 270 406 346 426 L 346 480 L 14 480 Z" fill="#FFFDFA" opacity=".92" />
+    <path d="M 14 426 Q 90 406 180 414 Q 270 406 346 426" fill="none" stroke="#E8E0D5" stroke-width="1.4" />
+    ${snowFlake(276, 300, 9)}${snowFlake(92, 210, 7)}
+    <circle cx="120" cy="248" r="12" fill="${pal.balls[0]}" opacity=".8" stroke="#FFFDFA" stroke-width="1.6" />
+    <circle cx="242" cy="276" r="13" fill="${pal.balls[1]}" opacity=".8" stroke="#FFFDFA" stroke-width="1.6" />
+  </g>`;
+}
+
+/* ---------------------- 10. 挂饰点击气泡 ---------------------- */
+document.addEventListener("click", (e) => {
+  const g = e.target.closest && e.target.closest("[data-tip]");
+  const bubble = $("#bubble");
+  if (g) {
+    const tip = g.getAttribute("data-tip") || "";
+    const [head, ...rest] = tip.split("：");
+    bubble.innerHTML = `<b>${esc(head)}</b>${esc(rest.join("："))}`;
+    bubble.style.display = "block";
+    const rect = g.getBoundingClientRect();
+    const bw = 230;
+    let left = rect.left + rect.width / 2 - bw / 2 + Math.min(60, rect.width) / 2;
+    left = Math.max(10, Math.min(left, window.innerWidth - bw - 10));
+    let top = rect.top - 62;
+    if (top < 10) top = rect.bottom + 10;
+    bubble.style.left = left + "px";
+    bubble.style.top = top + "px";
+    bubble.style.maxWidth = bw + "px";
+    return;
+  }
+  if (!e.target.closest("#bubble")) bubble.style.display = "none";
+});
+window.addEventListener("scroll", () => ($("#bubble").style.display = "none"), { passive: true });
+
+/* ---------------------- 11. 流程控制 ---------------------- */
+function goQuiz(i) {
+  idx = Math.max(0, Math.min(9, i));
+  renderQuestion();
+  show("quiz");
+}
+
+$("#go-intro").onclick = () => show("intro");
+$("#go-quiz").onclick = () => goQuiz(0);
+
+$("#q-prev").onclick = () => {
+  if (idx > 0) goQuiz(idx - 1);
+};
+$("#q-next").onclick = () => {
+  if (idx < QS.length - 1) goQuiz(idx + 1);
+  else finish();
+};
+$("#q-skip").onclick = () => {
+  const n = QS[idx].n;
+  if (!A.skipped.includes(n)) A.skipped.push(n);
+  saveState();
+  if (idx < QS.length - 1) goQuiz(idx + 1);
+  else finish();
+};
+
+function finish() {
+  saveState();
+  renderResult();
+  show("result");
+}
+
+$("#btn-again").onclick = () => goQuiz(0);
+
+/* ---------------------- 12. 保存图片 ---------------------- */
+$("#btn-save").onclick = async () => {
+  const src = $("#result-tree");
+  const clone = src.cloneNode(true);
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", "720");
+  clone.setAttribute("height", "960");
+  // 背景纸色
+  const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  bg.setAttribute("width", "360"); bg.setAttribute("height", "480");
+  bg.setAttribute("fill", "#F7F4EF");
+  clone.insertBefore(bg, clone.firstChild);
+
+  const xml = new XMLSerializer().serializeToString(clone);
+  const svg64 = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+  try {
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error("render"));
+      i.src = svg64;
+    });
+    const cv = document.createElement("canvas");
+    cv.width = 720; cv.height = 960;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#F7F4EF";
+    ctx.fillRect(0, 0, 720, 960);
+    ctx.drawImage(img, 0, 0, 720, 960);
+    const url = cv.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(A.q10 || "我的")}-广播剧圣诞树.png`;
+    a.click();
+    toast("图片已开始下载");
+  } catch (err) {
+    toast("这台设备暂不支持直接导出，可长按或右键保存");
+  }
+};
+
+/* ---------------------- 13. 初始化 ---------------------- */
+(function init() {
+  // 星星闪烁 keyframes（用 CSS 注入，避免外部依赖）
+  const st = document.createElement("style");
+  st.textContent = "@keyframes tw{0%,100%{opacity:.45}50%{opacity:1}}";
+  document.head.appendChild(st);
+
+  loadState();
+  if (!A.q8) A.q8 = "classic";
+  renderHomeTree();
+  show("home");
+})();
+</script>
+</body>
+</html>
